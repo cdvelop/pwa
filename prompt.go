@@ -1,4 +1,4 @@
-package frontend
+package pwa
 
 import (
 	"webtyp.com/components/actionbutton"
@@ -19,19 +19,7 @@ var clsRoot = nameUpdatePrompt.Root()
 // has been downloaded and waits (OnReady); clicking it lets that version take over
 // (Apply) and the page reloads.
 func UpdatePrompt() Component {
-	p := &prompt{
-		visible: NewBool(false),
-	}
-	p.Element = *Span().Set(clsRoot.AsAttr()).Child(Show(p.visible, func() *Element {
-		btn := &actionbutton.ActionButton{
-			Text:    labelUpdatePrompt,
-			Variant: actionbutton.Primary,
-			OnClick: func(Event) {
-				p.apply()
-			},
-		}
-		return btn.Render()
-	}))
+	p := &prompt{visible: NewBool(false)}
 	arm(p)
 	return p
 }
@@ -39,6 +27,19 @@ func UpdatePrompt() Component {
 type prompt struct {
 	Element
 	visible *SignalBool
+}
+
+func (p *prompt) Render() *Element {
+	return Span().Set(clsRoot.AsAttr()).Child(Show(p.visible, func() *Element {
+		btn := &actionbutton.ActionButton{
+			Text:    labelUpdatePrompt,
+			Variant: actionbutton.Primary,
+			OnClick: func(Event) {
+				go p.apply() // Apply waits for the browser: a click handler never blocks
+			},
+		}
+		return btn.Render()
+	}))
 }
 
 func (p *prompt) WidgetName() widget.Name { return nameUpdatePrompt }

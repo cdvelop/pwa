@@ -25,5 +25,9 @@ if ("serviceWorker" in navigator) {
     if (reg.waiting && sw.controller) notify();
     watch(reg.installing);
     reg.addEventListener("updatefound", () => watch(reg.installing));
+    const look = () => reg.update().catch(() => {});
+    window.addEventListener("webtyp-look-for-update", look);
+    window.addEventListener("online", look);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
   });
 }

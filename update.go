@@ -1,10 +1,9 @@
-package frontend
+package pwa
 
 import (
 	"webtyp.com/js"
 
 	"webtyp.com/await"
-	"webtyp.com/pwa"
 )
 
 // OnReady calls fn once, when a new version of the application has been downloaded and waits to
@@ -25,7 +24,7 @@ func OnReady(fn func()) {
 			return
 		}
 		fired = true
-		win.Call("removeEventListener", pwa.EventUpdateReady, cb)
+		win.Call("removeEventListener", EventUpdateReady, cb)
 		cb.Release()
 		fn()
 	}
@@ -35,7 +34,7 @@ func OnReady(fn func()) {
 	})
 	// The listener is registered before OnReady returns: an event dispatched right after the
 	// call must not be lost while the registration lookup below is still pending.
-	win.Call("addEventListener", pwa.EventUpdateReady, cb)
+	win.Call("addEventListener", EventUpdateReady, cb)
 
 	go func() {
 		reg, err := await.Promise(sw.Call("getRegistration"))
@@ -46,6 +45,14 @@ func OnReady(fn func()) {
 			fire()
 		}
 	}()
+}
+
+// LookForUpdate asks the server whether there is a new version; when there is, OnReady reports it once downloaded.
+// Without a service worker nothing happens.
+// Example: connection.OnConnectionChange(func(connected bool) { if connected { pwa.LookForUpdate() } })
+func LookForUpdate() {
+	win := js.Global()
+	win.Call("dispatchEvent", win.Get("Event").New(EventLookForUpdate))
 }
 
 // Apply tells the waiting version to take over; the page then reloads by itself (the registration
@@ -64,7 +71,7 @@ func Apply() error {
 		return ErrNoUpdate
 	}
 	msg := js.Global().Get("Object").New()
-	msg.Set("type", pwa.MessageSkipWaiting)
+	msg.Set("type", MessageSkipWaiting)
 	waiting.Call("postMessage", msg)
 	return nil
 }

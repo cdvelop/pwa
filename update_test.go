@@ -1,12 +1,12 @@
-package frontend
+//go:build wasm
+
+package pwa
 
 import (
 	"sync/atomic"
 	"testing"
 	"time"
 	"webtyp.com/js"
-
-	"webtyp.com/pwa"
 )
 
 func TestApply_NoWaitingVersion(t *testing.T) {
@@ -38,9 +38,9 @@ func TestOnReady_CalledOnceOnEvent(t *testing.T) {
 	win := js.Global()
 	evtCtor := win.Get("Event")
 	if !evtCtor.IsUndefined() && !evtCtor.IsNull() {
-		evt1 := evtCtor.New(pwa.EventUpdateReady)
+		evt1 := evtCtor.New(EventUpdateReady)
 		win.Call("dispatchEvent", evt1)
-		evt2 := evtCtor.New(pwa.EventUpdateReady)
+		evt2 := evtCtor.New(EventUpdateReady)
 		win.Call("dispatchEvent", evt2)
 	}
 

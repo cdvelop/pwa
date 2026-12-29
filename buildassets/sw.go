@@ -30,6 +30,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.open(CACHE).then((c) => c.match(url.pathname)).then((r) => r || fetch(req)));
 });`
 
+// The browser alone looks for a new version when a page is opened, so a page left open all day would never learn of one:
+// the script also asks when the app says so (EventLookForUpdate), the network returns or the person comes back to it.
 const registerScriptTemplate = `if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
   const hadController = !!sw.controller;
@@ -57,6 +59,10 @@ const registerScriptTemplate = `if ("serviceWorker" in navigator) {
     if (reg.waiting && sw.controller) notify();
     watch(reg.installing);
     reg.addEventListener("updatefound", () => watch(reg.installing));
+    const look = () => reg.update().catch(() => {});
+    window.addEventListener("{{EVENT_LOOK_FOR_UPDATE}}", look);
+    window.addEventListener("online", look);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
   });
 }`
 
@@ -85,5 +91,6 @@ func generateRegisterScript() string {
 	res := registerScriptTemplate
 	res = strings.ReplaceAll(res, "{{SERVICE_WORKER_PATH}}", pwa.ServiceWorkerPath)
 	res = strings.ReplaceAll(res, "{{EVENT_UPDATE_READY}}", pwa.EventUpdateReady)
+	res = strings.ReplaceAll(res, "{{EVENT_LOOK_FOR_UPDATE}}", pwa.EventLookForUpdate)
 	return res
 }

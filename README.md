@@ -1,14 +1,14 @@
 # pwa
 <img src="docs/img/badges.svg">
 
-Build-time generator of `manifest.webmanifest` and `sw.js` for webtyp applications (`pwa/buildassets`), plus the page-side update signal and prompt (`pwa/frontend`).
+Build-time generator of `manifest.webmanifest` and `sw.js` for webtyp applications (`pwa/buildassets`), plus the page-side update signal and prompt.
 
 ## Overview
 
-`pwa` makes a webtyp application installable and able to start without network. The root package (`webtyp.com/pwa`) holds only data (`Config`) and protocol/naming constants (`protocol.go`, `naming.go`); the two sides live in separate packages:
+`pwa` makes a webtyp application installable and able to start without network. The root package (`webtyp.com/pwa`) holds only data (`Config`) and protocol/naming constants (`protocol.go`, `naming.go`); the page code is in the same package and the generator in its own:
 
 1. **Build time** (`webtyp.com/pwa/buildassets`): Converts a list of shell assets with content hashes into `manifest.webmanifest`, `sw.js`, `<head>` tags, and the registration script. `webtyp/sitec` calls `buildassets.New` and `App.ServiceWorker` when a project declares `PWA() pwa.Config`.
-2. **Run time** (`webtyp.com/pwa/frontend`): Runs in the browser page to detect when a new application version is ready (`frontend.OnReady`), trigger update activation when agreed (`frontend.Apply`), and render the update prompt (`frontend.UpdatePrompt`).
+2. **Run time** (`webtyp.com/pwa`): Runs in the browser page to detect when a new application version is ready (`pwa.OnReady`), trigger update activation when agreed (`pwa.Apply`), and render the update prompt (`pwa.UpdatePrompt`).
 
 ## API Summary
 
@@ -16,9 +16,10 @@ Build-time generator of `manifest.webmanifest` and `sw.js` for webtyp applicatio
 |---|---|
 | Manifest, `<head>` tags and register script | `app, err := buildassets.New(cfg, icons)` |
 | Service worker for the hashed shell | `worker, err := app.ServiceWorker(shell)` |
-| Know when a new version is waiting | `frontend.OnReady(fn)` |
-| Switch to the waiting version | `frontend.Apply()` |
-| Showing the update | `Status: func() Component { return frontend.UpdatePrompt() }` (button appears only when a version waits) |
+| Know when a new version is waiting | `pwa.OnReady(fn)` |
+| Switch to the waiting version | `pwa.Apply()` |
+| Showing the update | Nothing: `layout/app` already puts `pwa.UpdatePrompt()` in the header of every app |
+| Ask the server for a new version now | `pwa.LookForUpdate()` (`layout/app` does it when the server comes back) |
 | Name a file by its content / pick its `Cache-Control` | `buildassets.HashedName`, `pwa.IsHashedName`, `pwa.CacheControl` |
 
 > **Note:** `webtyp/sitec` calls both steps when a project declares `PWA() pwa.Config`; a project
@@ -74,7 +75,7 @@ func main() {
 }
 ```
 
-### 2. Run Time: `frontend.OnReady` and `frontend.Apply` (in browser page code)
+### 2. Run Time: `pwa.OnReady` and `pwa.Apply` (in browser page code)
 
 ```go
 package main
@@ -82,14 +83,14 @@ package main
 import (
 	"log"
 
-	"webtyp.com/pwa/frontend"
+	"webtyp.com/pwa"
 )
 
 func main() {
-	frontend.OnReady(func() {
+	pwa.OnReady(func() {
 		log.Println("A new version is ready!")
 		// Notify user / show update prompt UI
-		if err := frontend.Apply(); err != nil {
+		if err := pwa.Apply(); err != nil {
 			log.Printf("Failed to apply update: %v", err)
 		}
 	})
