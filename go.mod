@@ -4,13 +4,13 @@ go 1.27.4
 
 require (
 	webtyp.com/await v0.1.4
-	webtyp.com/components v0.8.111
-	webtyp.com/dom v0.13.48
+	webtyp.com/components v0.9.7
+	webtyp.com/dom v0.13.49
 	webtyp.com/fmt v1.0.6
 	webtyp.com/html v0.0.42
 	webtyp.com/js v0.1.15
 	webtyp.com/lang v0.1.30
-	webtyp.com/widget v0.6.61
+	webtyp.com/widget v0.6.62
 )
 
 require (
