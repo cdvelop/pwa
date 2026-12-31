@@ -3,7 +3,7 @@ module webtyp.com/pwa
 go 1.27.4
 
 require (
-	webtyp.com/await v0.1.3
+	webtyp.com/await v0.1.4
 	webtyp.com/components v0.8.111
 	webtyp.com/dom v0.13.48
 	webtyp.com/fmt v1.0.6
