@@ -5,9 +5,9 @@ go 1.27.4
 require (
 	webtyp.com/await v0.1.5
 	webtyp.com/components v0.9.7
-	webtyp.com/dom v0.13.50
+	webtyp.com/dom v0.13.51
 	webtyp.com/fmt v1.0.6
-	webtyp.com/html v0.0.47
+	webtyp.com/html v0.0.48
 	webtyp.com/js v0.1.15
 	webtyp.com/lang v0.1.31
 	webtyp.com/widget v0.6.62
